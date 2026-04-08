@@ -1,0 +1,76 @@
+{
+  "name": "doc-maintainer-skill",
+  "phase": "discover-finalized",
+  "mode": "full",
+  "runtime": "omc-codex-skill",
+  "execution_contract": {
+    "starts_with_discover_pass": true,
+    "configurable_high_fanout": true,
+    "review_queue_requires_snapshot_match": true
+  },
+  "scope": {
+    "maintain_all_docs": true,
+    "modify_code": false,
+    "optional_support_notes_path": "specs/doc-maintainer/**",
+    "out_of_scope": [
+      "third-party vendored docs",
+      "archived snapshots",
+      "external package docs unless opted in"
+    ],
+    "sharding": [
+      "by-directory",
+      "by-role"
+    ]
+  },
+  "approved_direction": {
+    "factory": true,
+    "knowledge_map": true,
+    "governance": true
+  },
+  "governance": {
+    "default_policy": "high-risk-docs-require-confirmation",
+    "high_risk_examples": [
+      "CLAUDE.md",
+      "AGENTS.md"
+    ],
+    "low_risk_policy": "auto-update-with-evidence",
+    "coverage_states": [
+      "updated",
+      "awaiting-approval",
+      "explicitly-skipped-with-reason"
+    ]
+  },
+  "fact_schema": {
+    "confidence_tracked_per_fact": true,
+    "document_write_requires_rollup_threshold": true,
+    "review_item_snapshot_fields": [
+      "git_commit_or_tree_id",
+      "relevant_file_hashes",
+      "knowledge_map_version"
+    ]
+  },
+  "core_roles": [
+    "orchestrator",
+    "scanner",
+    "mapper",
+    "gap-analyzer",
+    "writer",
+    "reviewer",
+    "governor",
+    "verifier"
+  ],
+  "planned_artifacts": [
+    "chat summary by default",
+    "optional specs/doc-maintainer/index.md when persistent tracking is wanted"
+  ],
+  "global_writer_targets": [
+    "README.md",
+    "architecture overview docs",
+    "cross-module runbooks"
+  ],
+  "open_issues": [
+    "dispatch-protocol subskill path is unavailable in current environment",
+    "conflict resolution policy still needs concrete merge mechanics in implementation",
+    "knowledge-map schema needs to balance precision and portability"
+  ]
+}
