@@ -71,6 +71,7 @@ Create a reusable skill that dispatches many sub-agents to scan a repository, bu
 - Mirrored the same skill into the repository at `.agents/skills/doc-maintainer/` so it can be versioned with the project
 - The structured final form avoids path-based sub-skill loading by having `SKILL.md` instruct the runner to read sibling protocol files directly
 - Simplified the design so the default mode just maintains documentation and reports progress in chat; structured support artifacts are optional
+- Added an `MIT` license before publishing the repository publicly on GitHub
 
 ## Discover Exit
 - Discover can end once the implementation follows this spec, or once a later revision supersedes these requirements through the same review flow
