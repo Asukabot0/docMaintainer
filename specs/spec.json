@@ -1,0 +1,1408 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-04-08",
+  "modules": [
+    {
+      "id": "MOD-001",
+      "name": "scanner",
+      "responsibility": "快速扫描项目结构，识别项目类型、技术栈、代码规模、关键模块",
+      "requirements": [
+        "REQ-001"
+      ],
+      "owned_files": [
+        "src/scanner/**/*.ts"
+      ],
+      "source_root": "src/scanner",
+      "interfaces": {
+        "api": [
+          {
+            "name": "scan",
+            "signature": "scan(rootPath: string, options: ScanOptions): ProjectOverview",
+            "description": "扫描项目根目录，返回项目概览信息"
+          },
+          {
+            "name": "getProgress",
+            "signature": "getProgress(scanId: string): ScanProgress",
+            "description": "获取扫描进度，用于长时间扫描的进度报告"
+          },
+          {
+            "name": "cancel",
+            "signature": "cancel(scanId: string): void",
+            "description": "取消正在进行的扫描"
+          }
+        ],
+        "events": [
+          {
+            "name": "scanStarted",
+            "payload": "{ scanId: string, rootPath: string }"
+          },
+          {
+            "name": "scanProgress",
+            "payload": "{ scanId: string, currentPath: string, filesScanned: number, totalEstimated: number }"
+          },
+          {
+            "name": "scanCompleted",
+            "payload": "{ scanId: string, result: ProjectOverview }"
+          },
+          {
+            "name": "scanError",
+            "payload": "{ scanId: string, path: string, error: string }"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOD-002",
+      "name": "language-detector",
+      "responsibility": "检测项目使用的编程语言和技术栈",
+      "requirements": [
+        "REQ-008"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "detect",
+            "signature": "detect(rootPath: string): LanguageDetectionResult",
+            "description": "检测项目类型和使用的语言"
+          },
+          {
+            "name": "getParser",
+            "signature": "getParser(language: string): CodeParser | null",
+            "description": "根据语言获取对应的代码解析器"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/detector/**/*.ts"
+      ],
+      "source_root": "src/detector"
+    },
+    {
+      "id": "MOD-003",
+      "name": "code-parser",
+      "responsibility": "解析源代码，提取 AST 和语义信息",
+      "requirements": [
+        "REQ-008"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "parseFile",
+            "signature": "parseFile(filePath: string, content: string): ParseResult",
+            "description": "解析单个文件，返回 AST 和提取的信息"
+          },
+          {
+            "name": "extractImports",
+            "signature": "extractImports(parseResult: ParseResult): ImportInfo[]",
+            "description": "从解析结果中提取导入关系"
+          },
+          {
+            "name": "extractSymbols",
+            "signature": "extractSymbols(parseResult: ParseResult): SymbolInfo[]",
+            "description": "从解析结果中提取符号（类、函数、接口等）"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/parser/**/*.ts"
+      ],
+      "source_root": "src/parser"
+    },
+    {
+      "id": "MOD-004",
+      "name": "readme-generator",
+      "responsibility": "生成 README.md 文档",
+      "requirements": [
+        "REQ-002"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "generate",
+            "signature": "generate(projectOverview: ProjectOverview, context: GenerationContext): string",
+            "description": "生成 README.md 内容"
+          },
+          {
+            "name": "detectInstallCommand",
+            "signature": "detectInstallCommand(projectOverview: ProjectOverview): string | null",
+            "description": "检测并返回安装命令（基于 package.json/requirements.txt 等）"
+          },
+          {
+            "name": "generateContributingGuide",
+            "signature": "generateContributingGuide(): string",
+            "description": "生成标准贡献指南章节"
+          },
+          {
+            "name": "hasExamples",
+            "signature": "hasExamples(projectOverview: ProjectOverview): boolean",
+            "description": "检测是否存在示例代码目录"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/generators/readme/**/*.ts"
+      ],
+      "source_root": "src/generators/readme"
+    },
+    {
+      "id": "MOD-005",
+      "name": "api-doc-generator",
+      "responsibility": "生成 API 文档",
+      "requirements": [
+        "REQ-003"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "generate",
+            "signature": "generate(projectOverview: ProjectOverview, parsedFiles: ParseResult[]): string",
+            "description": "生成 API 文档内容"
+          },
+          {
+            "name": "extractRoutes",
+            "signature": "extractRoutes(parsedFiles: ParseResult[]): RouteInfo[]",
+            "description": "从解析结果中提取 API 路由信息"
+          },
+          {
+            "name": "generatePlaceholderExample",
+            "signature": "generatePlaceholderExample(route: RouteInfo): string",
+            "description": "当无法提取示例时生成占位符示例并标注'示例待补充'"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/generators/api/**/*.ts"
+      ],
+      "source_root": "src/generators/api"
+    },
+    {
+      "id": "MOD-006",
+      "name": "architecture-doc-generator",
+      "responsibility": "生成架构文档，包括模块依赖图和技术栈表格",
+      "requirements": [
+        "REQ-004"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "generate",
+            "signature": "generate(projectOverview: ProjectOverview, dependencies: DependencyGraph): string",
+            "description": "生成架构文档内容"
+          },
+          {
+            "name": "generateDependencyGraph",
+            "signature": "generateDependencyGraph(dependencies: DependencyGraph): string",
+            "description": "生成 Mermaid 格式的模块依赖图"
+          },
+          {
+            "name": "generateDataFlow",
+            "signature": "generateDataFlow(dataFlow: DataFlowInfo[]): string",
+            "description": "生成 Mermaid 格式的数据流图"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/generators/architecture/**/*.ts"
+      ],
+      "source_root": "src/generators/architecture"
+    },
+    {
+      "id": "MOD-007",
+      "name": "design-doc-generator",
+      "responsibility": "生成设计文档，包括类设计、接口定义、ADR 汇总",
+      "requirements": [
+        "REQ-005"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "generate",
+            "signature": "generate(symbols: SymbolInfo[], adrs: ADR[]): string",
+            "description": "生成设计文档内容"
+          },
+          {
+            "name": "generateClassDoc",
+            "signature": "generateClassDoc(symbol: SymbolInfo): string",
+            "description": "生成单个类的设计文档"
+          },
+          {
+            "name": "generateInterfaceDoc",
+            "signature": "generateInterfaceDoc(symbol: SymbolInfo): string",
+            "description": "生成单个接口的定义文档"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/generators/design/**/*.ts"
+      ],
+      "source_root": "src/generators/design"
+    },
+    {
+      "id": "MOD-008",
+      "name": "fingerprint-manager",
+      "responsibility": "管理文件指纹，支持增量更新",
+      "requirements": [
+        "REQ-006"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "computeFingerprint",
+            "signature": "computeFingerprint(filePath: string): FileFingerprint",
+            "description": "计算文件的指纹（mtime + sha256）"
+          },
+          {
+            "name": "saveFingerprints",
+            "signature": "saveFingerprints(fingerprints: Map<string, FileFingerprint>): void",
+            "description": "保存所有文件的指纹到 .docmaintainer/fingerprints.json"
+          },
+          {
+            "name": "loadFingerprints",
+            "signature": "loadFingerprints(): Map<string, FileFingerprint> | null",
+            "description": "加载保存的指纹，失败返回 null"
+          },
+          {
+            "name": "detectChanges",
+            "signature": "detectChanges(currentFiles: string[], savedFingerprints: Map<string, FileFingerprint>): FileChanges",
+            "description": "检测文件变更（新增、修改、删除）"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/fingerprint/**/*.ts"
+      ],
+      "source_root": "src/fingerprint"
+    },
+    {
+      "id": "MOD-009",
+      "name": "dependency-analyzer",
+      "responsibility": "分析代码依赖关系，支持增量更新的范围计算",
+      "requirements": [
+        "REQ-006"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "analyze",
+            "signature": "analyze(files: ParseResult[]): DependencyGraph",
+            "description": "分析所有文件的依赖关系"
+          },
+          {
+            "name": "getAffectedModules",
+            "signature": "getAffectedModules(changedFiles: string[], dependencyGraph: DependencyGraph): string[]",
+            "description": "根据变更文件获取受影响的模块"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/dependency/**/*.ts"
+      ],
+      "source_root": "src/dependency"
+    },
+    {
+      "id": "MOD-010",
+      "name": "interaction-manager",
+      "responsibility": "管理多轮交互流程，处理用户输入和选项展示",
+      "requirements": [
+        "REQ-007"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "prompt",
+            "signature": "prompt(question: string, options: InteractionOption[]): string",
+            "description": "展示问题并等待用户输入，返回用户选择的值。自动限制选项数量为 5 个，超过时添加'查看更多'选项"
+          },
+          {
+            "name": "recordDecision",
+            "signature": "recordDecision(step: string, decision: string): void",
+            "description": "记录用户决策到 artifact"
+          },
+          {
+            "name": "getDecisionLog",
+            "signature": "getDecisionLog(): DecisionRecord[]",
+            "description": "获取所有决策记录"
+          },
+          {
+            "name": "validateSingleDecisionPoint",
+            "signature": "validateSingleDecisionPoint(question: string): boolean",
+            "description": "验证问题是否为单决策点（只包含一个明确的问题）"
+          },
+          {
+            "name": "limitOptions",
+            "signature": "limitOptions(options: InteractionOption[], maxCount: number): InteractionOption[]",
+            "description": "限制选项数量，超过时添加'查看更多'选项"
+          }
+        ],
+        "events": [
+          {
+            "name": "decisionRecorded",
+            "payload": "{ step: string, decision: string, timestamp: string }"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/interaction/**/*.ts"
+      ],
+      "source_root": "src/interaction"
+    },
+    {
+      "id": "MOD-011",
+      "name": "document-merger",
+      "responsibility": "合并多个文档片段，生成最终文档",
+      "requirements": [
+        "REQ-006"
+      ],
+      "interfaces": {
+        "api": [
+          {
+            "name": "merge",
+            "signature": "merge(docType: string, sections: DocumentSection[]): string",
+            "description": "合并文档片段"
+          },
+          {
+            "name": "updateSection",
+            "signature": "updateSection(document: string, sectionId: string, newContent: string): string",
+            "description": "更新文档中的指定章节"
+          },
+          {
+            "name": "removeSection",
+            "signature": "removeSection(document: string, sectionId: string): string",
+            "description": "移除文档中的指定章节"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/merger/**/*.ts"
+      ],
+      "source_root": "src/merger"
+    },
+    {
+      "id": "MOD-012",
+      "name": "file-io",
+      "responsibility": "文件读写操作",
+      "requirements": [],
+      "interfaces": {
+        "api": [
+          {
+            "name": "readFile",
+            "signature": "readFile(filePath: string): string",
+            "description": "读取文件内容"
+          },
+          {
+            "name": "writeFile",
+            "signature": "writeFile(filePath: string, content: string): void",
+            "description": "写入文件内容"
+          },
+          {
+            "name": "listFiles",
+            "signature": "listFiles(directory: string, pattern?: string): string[]",
+            "description": "列出目录中的文件"
+          }
+        ]
+      },
+      "owned_files": [
+        "src/io/**/*.ts"
+      ],
+      "source_root": "src/io"
+    }
+  ],
+  "data_models": [
+    {
+      "name": "ProjectOverview",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "项目名称"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "项目描述"
+        },
+        {
+          "name": "type",
+          "type": "ProjectType",
+          "description": "项目类型"
+        },
+        {
+          "name": "languages",
+          "type": "string[]",
+          "description": "使用的编程语言"
+        },
+        {
+          "name": "techStack",
+          "type": "TechStackItem[]",
+          "description": "技术栈列表"
+        },
+        {
+          "name": "codeSize",
+          "type": "CodeSizeInfo",
+          "description": "代码规模信息"
+        },
+        {
+          "name": "keyModules",
+          "type": "ModuleInfo[]",
+          "description": "关键模块列表"
+        },
+        {
+          "name": "fileStructure",
+          "type": "FileTree",
+          "description": "文件结构"
+        }
+      ]
+    },
+    {
+      "name": "ProjectType",
+      "type": "enum",
+      "values": [
+        "library",
+        "application",
+        "website",
+        "api",
+        "cli",
+        "unknown"
+      ]
+    },
+    {
+      "name": "TechStackItem",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "技术名称"
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "description": "版本号"
+        },
+        {
+          "name": "purpose",
+          "type": "string",
+          "description": "用途描述"
+        }
+      ]
+    },
+    {
+      "name": "CodeSizeInfo",
+      "fields": [
+        {
+          "name": "totalFiles",
+          "type": "number",
+          "description": "总文件数"
+        },
+        {
+          "name": "totalLines",
+          "type": "number",
+          "description": "总代码行数"
+        },
+        {
+          "name": "languages",
+          "type": "Map<string, number>",
+          "description": "各语言的代码行数"
+        }
+      ]
+    },
+    {
+      "name": "ModuleInfo",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "模块名称"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "description": "模块路径"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "模块描述"
+        },
+        {
+          "name": "dependencies",
+          "type": "string[]",
+          "description": "依赖的模块"
+        }
+      ]
+    },
+    {
+      "name": "FileTree",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "目录/文件名"
+        },
+        {
+          "name": "type",
+          "type": "file | directory",
+          "description": "类型"
+        },
+        {
+          "name": "children",
+          "type": "FileTree[]",
+          "description": "子节点（仅目录有）"
+        }
+      ]
+    },
+    {
+      "name": "LanguageDetectionResult",
+      "fields": [
+        {
+          "name": "primaryLanguage",
+          "type": "string",
+          "description": "主要编程语言"
+        },
+        {
+          "name": "languages",
+          "type": "Map<string, number>",
+          "description": "各语言的文件数"
+        },
+        {
+          "name": "confidence",
+          "type": "number",
+          "description": "检测置信度 (0-1)"
+        },
+        {
+          "name": "features",
+          "type": "string[]",
+          "description": "检测到的特征"
+        }
+      ]
+    },
+    {
+      "name": "ParseResult",
+      "fields": [
+        {
+          "name": "filePath",
+          "type": "string",
+          "description": "文件路径"
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "编程语言"
+        },
+        {
+          "name": "ast",
+          "type": "any",
+          "description": "抽象语法树"
+        },
+        {
+          "name": "symbols",
+          "type": "SymbolInfo[]",
+          "description": "符号列表"
+        },
+        {
+          "name": "imports",
+          "type": "ImportInfo[]",
+          "description": "导入列表"
+        }
+      ]
+    },
+    {
+      "name": "SymbolInfo",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "符号名称"
+        },
+        {
+          "name": "type",
+          "type": "SymbolType",
+          "description": "符号类型"
+        },
+        {
+          "name": "location",
+          "type": "SourceLocation",
+          "description": "源码位置"
+        },
+        {
+          "name": "signature",
+          "type": "string",
+          "description": "符号签名"
+        },
+        {
+          "name": "references",
+          "type": "number",
+          "description": "引用次数"
+        }
+      ]
+    },
+    {
+      "name": "SymbolType",
+      "type": "enum",
+      "values": [
+        "class",
+        "function",
+        "interface",
+        "type",
+        "constant",
+        "variable"
+      ]
+    },
+    {
+      "name": "SourceLocation",
+      "fields": [
+        {
+          "name": "filePath",
+          "type": "string",
+          "description": "文件路径"
+        },
+        {
+          "name": "startLine",
+          "type": "number",
+          "description": "起始行"
+        },
+        {
+          "name": "startColumn",
+          "type": "number",
+          "description": "起始列"
+        },
+        {
+          "name": "endLine",
+          "type": "number",
+          "description": "结束行"
+        },
+        {
+          "name": "endColumn",
+          "type": "number",
+          "description": "结束列"
+        }
+      ]
+    },
+    {
+      "name": "ImportInfo",
+      "fields": [
+        {
+          "name": "source",
+          "type": "string",
+          "description": "导入源"
+        },
+        {
+          "name": "imports",
+          "type": "string[]",
+          "description": "导入的符号"
+        },
+        {
+          "name": "isRelative",
+          "type": "boolean",
+          "description": "是否是相对导入"
+        }
+      ]
+    },
+    {
+      "name": "RouteInfo",
+      "fields": [
+        {
+          "name": "method",
+          "type": "string",
+          "description": "HTTP 方法"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "description": "路由路径"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "路由描述"
+        },
+        {
+          "name": "parameters",
+          "type": "ParameterInfo[]",
+          "description": "请求参数"
+        },
+        {
+          "name": "response",
+          "type": "TypeInfo",
+          "description": "响应类型"
+        },
+        {
+          "name": "errors",
+          "type": "ErrorInfo[]",
+          "description": "可能的错误"
+        }
+      ]
+    },
+    {
+      "name": "ParameterInfo",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "参数名"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "description": "参数类型"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "description": "是否必需"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "参数描述"
+        }
+      ]
+    },
+    {
+      "name": "ErrorInfo",
+      "fields": [
+        {
+          "name": "code",
+          "type": "string",
+          "description": "错误码"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "错误信息"
+        },
+        {
+          "name": "solution",
+          "type": "string",
+          "description": "解决方案"
+        }
+      ]
+    },
+    {
+      "name": "DependencyGraph",
+      "fields": [
+        {
+          "name": "nodes",
+          "type": "NodeInfo[]",
+          "description": "节点列表"
+        },
+        {
+          "name": "edges",
+          "type": "EdgeInfo[]",
+          "description": "边列表"
+        }
+      ]
+    },
+    {
+      "name": "NodeInfo",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "节点 ID"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "节点名称"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "description": "节点类型（文件/模块/包）"
+        }
+      ]
+    },
+    {
+      "name": "EdgeInfo",
+      "fields": [
+        {
+          "name": "from",
+          "type": "string",
+          "description": "源节点 ID"
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "description": "目标节点 ID"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "description": "依赖类型"
+        }
+      ]
+    },
+    {
+      "name": "FileFingerprint",
+      "fields": [
+        {
+          "name": "filePath",
+          "type": "string",
+          "description": "文件路径"
+        },
+        {
+          "name": "mtime",
+          "type": "number",
+          "description": "修改时间戳"
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "description": "SHA256 哈希"
+        }
+      ]
+    },
+    {
+      "name": "FileChanges",
+      "fields": [
+        {
+          "name": "added",
+          "type": "string[]",
+          "description": "新增文件"
+        },
+        {
+          "name": "modified",
+          "type": "string[]",
+          "description": "修改文件"
+        },
+        {
+          "name": "deleted",
+          "type": "string[]",
+          "description": "删除文件"
+        },
+        {
+          "name": "unchanged",
+          "type": "string[]",
+          "description": "未变更文件"
+        }
+      ]
+    },
+    {
+      "name": "InteractionOption",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "选项 ID"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "选项标签"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "选项值"
+        }
+      ]
+    },
+    {
+      "name": "DecisionRecord",
+      "fields": [
+        {
+          "name": "step",
+          "type": "string",
+          "description": "步骤名称"
+        },
+        {
+          "name": "decision",
+          "type": "string",
+          "description": "决策内容"
+        },
+        {
+          "name": "timestamp",
+          "type": "string",
+          "description": "时间戳"
+        }
+      ]
+    },
+    {
+      "name": "DocumentSection",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "章节 ID"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "章节标题"
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "description": "章节内容"
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "description": "标题级别"
+        }
+      ]
+    },
+    {
+      "name": "ScanOptions",
+      "fields": [
+        {
+          "name": "excludePatterns",
+          "type": "string[]",
+          "description": "排除模式"
+        },
+        {
+          "name": "maxDepth",
+          "type": "number",
+          "description": "最大深度"
+        },
+        {
+          "name": "includeHidden",
+          "type": "boolean",
+          "description": "是否包含隐藏文件"
+        }
+      ]
+    },
+    {
+      "name": "ScanProgress",
+      "fields": [
+        {
+          "name": "currentPath",
+          "type": "string",
+          "description": "当前路径"
+        },
+        {
+          "name": "filesScanned",
+          "type": "number",
+          "description": "已扫描文件数"
+        },
+        {
+          "name": "totalEstimated",
+          "type": "number",
+          "description": "估计总文件数"
+        },
+        {
+          "name": "isCancelled",
+          "type": "boolean",
+          "description": "是否已取消"
+        }
+      ]
+    },
+    {
+      "name": "GenerationContext",
+      "fields": [
+        {
+          "name": "projectOverview",
+          "type": "ProjectOverview",
+          "description": "项目概览"
+        },
+        {
+          "name": "parsedFiles",
+          "type": "ParseResult[]",
+          "description": "解析的文件"
+        },
+        {
+          "name": "decisions",
+          "type": "DecisionRecord[]",
+          "description": "用户决策记录"
+        }
+      ]
+    },
+    {
+      "name": "DataFlowInfo",
+      "fields": [
+        {
+          "name": "source",
+          "type": "string",
+          "description": "数据源"
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "description": "数据目的地"
+        },
+        {
+          "name": "transform",
+          "type": "string",
+          "description": "转换处理"
+        }
+      ]
+    },
+    {
+      "name": "ADR",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "ADR ID"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "标题"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "状态"
+        },
+        {
+          "name": "decision",
+          "type": "string",
+          "description": "决策内容"
+        },
+        {
+          "name": "consequences",
+          "type": "string[]",
+          "description": "影响"
+        }
+      ]
+    },
+    {
+      "name": "TypeInfo",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "类型名称"
+        },
+        {
+          "name": "schema",
+          "type": "any",
+          "description": "类型 schema"
+        }
+      ]
+    }
+  ],
+  "dependency_graph": {
+    "nodes": [
+      {
+        "id": "MOD-001",
+        "name": "scanner"
+      },
+      {
+        "id": "MOD-002",
+        "name": "language-detector"
+      },
+      {
+        "id": "MOD-003",
+        "name": "code-parser"
+      },
+      {
+        "id": "MOD-004",
+        "name": "readme-generator"
+      },
+      {
+        "id": "MOD-005",
+        "name": "api-doc-generator"
+      },
+      {
+        "id": "MOD-006",
+        "name": "architecture-doc-generator"
+      },
+      {
+        "id": "MOD-007",
+        "name": "design-doc-generator"
+      },
+      {
+        "id": "MOD-008",
+        "name": "fingerprint-manager"
+      },
+      {
+        "id": "MOD-009",
+        "name": "dependency-analyzer"
+      },
+      {
+        "id": "MOD-010",
+        "name": "interaction-manager"
+      },
+      {
+        "id": "MOD-011",
+        "name": "document-merger"
+      },
+      {
+        "id": "MOD-012",
+        "name": "file-io"
+      }
+    ],
+    "edges": [
+      {
+        "from": "MOD-001",
+        "to": "MOD-002",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-001",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-002",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-003",
+        "to": "MOD-002",
+        "type": "depends_on"
+      },
+      {
+        "from": "MOD-003",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-004",
+        "to": "MOD-001",
+        "type": "consumes"
+      },
+      {
+        "from": "MOD-004",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-005",
+        "to": "MOD-001",
+        "type": "consumes"
+      },
+      {
+        "from": "MOD-005",
+        "to": "MOD-003",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-005",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-006",
+        "to": "MOD-001",
+        "type": "consumes"
+      },
+      {
+        "from": "MOD-006",
+        "to": "MOD-009",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-006",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-007",
+        "to": "MOD-003",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-007",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-008",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-009",
+        "to": "MOD-003",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-011",
+        "to": "MOD-012",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-004",
+        "to": "MOD-011",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-005",
+        "to": "MOD-011",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-006",
+        "to": "MOD-011",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-007",
+        "to": "MOD-011",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-004",
+        "to": "MOD-010",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-005",
+        "to": "MOD-010",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-006",
+        "to": "MOD-010",
+        "type": "uses"
+      },
+      {
+        "from": "MOD-007",
+        "to": "MOD-010",
+        "type": "uses"
+      }
+    ]
+  },
+  "external_deps": [
+    {
+      "name": "@babel/parser",
+      "purpose": "JavaScript/TypeScript AST 解析",
+      "languages": [
+        "javascript",
+        "typescript"
+      ]
+    },
+    {
+      "name": "python-ast",
+      "purpose": "Python AST 解析",
+      "languages": [
+        "python"
+      ]
+    },
+    {
+      "name": "go/ast",
+      "purpose": "Go AST 解析",
+      "languages": [
+        "go"
+      ]
+    },
+    {
+      "name": "javaparser",
+      "purpose": "Java AST 解析",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "name": "syn",
+      "purpose": "Rust AST 解析",
+      "languages": [
+        "rust"
+      ]
+    },
+    {
+      "name": "find/grep/tree",
+      "purpose": "基础文件扫描工具",
+      "languages": [
+        "all"
+      ]
+    }
+  ],
+  "error_strategy": {
+    "global": {
+      "retry_policy": {
+        "max_retries": 3,
+        "backoff_ms": 1000,
+        "retryable_errors": [
+          "EACCES",
+          "EMFILE",
+          "ENFILE"
+        ]
+      },
+      "logging": {
+        "level": "info",
+        "include_stack": true,
+        "output_file": ".docmaintainer/error.log"
+      }
+    },
+    "module_specific": {
+      "scanner": {
+        "on_directory_access_error": "log_and_continue",
+        "on_timeout": "return_partial_result",
+        "on_unknown_file_type": "skip"
+      },
+      "language-detector": {
+        "on_ambiguous_detection": "return_low_confidence_result",
+        "on_no_features_detected": "return_unknown_type"
+      },
+      "code-parser": {
+        "on_syntax_error": "log_and_return_empty",
+        "on_unsupported_feature": "log_and_skip_feature"
+      },
+      "readme-generator": {
+        "on_missing_metadata": "use_placeholder",
+        "on_missing_examples": "skip_section"
+      },
+      "api-doc-generator": {
+        "on_missing_route_info": "use_placeholder",
+        "on_missing_params": "skip_params_table"
+      },
+      "architecture-doc-generator": {
+        "on_missing_data_flow": "skip_data_flow_section"
+      },
+      "design-doc-generator": {
+        "on_missing_adr": "skip_adr_section"
+      },
+      "fingerprint-manager": {
+        "on_file_not_found": "mark_as_deleted",
+        "on_fingerprint_corrupt": "full_regenerate"
+      },
+      "dependency-analyzer": {
+        "on_circular_dependency": "log_and_include",
+        "on_missing_import": "mark_as_external"
+      },
+      "interaction-manager": {
+        "on_invalid_input": "reprompt_with_error",
+        "on_timeout": "use_default_option"
+      }
+    }
+  },
+  "auto_decisions": [
+    {
+      "id": "AUTO-001",
+      "decision": "code-parser 模块设计为抽象接口，各语言解析器作为实现",
+      "rationale": "支持多语言扩展，符合开闭原则",
+      "impact": [
+        "MOD-002",
+        "MOD-003"
+      ]
+    },
+    {
+      "id": "AUTO-002",
+      "decision": "fingerprint-manager 使用 mtime + sha256 双重校验",
+      "rationale": "mtime 用于快速检测，sha256 用于确认变更",
+      "impact": [
+        "MOD-008"
+      ]
+    },
+    {
+      "id": "AUTO-003",
+      "decision": "document-merger 独立为模块，支持增量更新",
+      "rationale": "增量更新需要精确的章节级操作",
+      "impact": [
+        "MOD-006",
+        "MOD-011"
+      ]
+    },
+    {
+      "id": "AUTO-004",
+      "decision": "interaction-manager 负责所有用户交互，其他模块无 UI 依赖",
+      "rationale": "单一职责，便于测试和替换交互方式",
+      "impact": [
+        "MOD-010"
+      ]
+    },
+    {
+      "id": "AUTO-005",
+      "decision": "file-io 作为基础模块，提供统一的文件操作接口",
+      "rationale": "集中处理文件操作错误，便于后续扩展（如支持远程仓库）",
+      "impact": [
+        "MOD-012"
+      ]
+    }
+  ]
+}

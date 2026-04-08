@@ -1,0 +1,128 @@
+{
+  "review_id": "SPEC-REVIEW-002",
+  "phase": "spec_review",
+  "iteration": 2,
+  "timestamp": "2026-04-08",
+  "summary": {
+    "passed": true,
+    "block_count": 0,
+    "warn_count": 0,
+    "info_count": 2
+  },
+  "re_validation": [
+    {
+      "requirement": "REQ-002-AC-2",
+      "description": "package.json/requirements.txt 检测机制",
+      "previous_status": "BLOCK",
+      "current_status": "PASS",
+      "evidence": {
+        "module": "MOD-004 (readme-generator)",
+        "interface": "detectInstallCommand(projectOverview: ProjectOverview): string | null",
+        "description": "检测并返回安装命令（基于 package.json/requirements.txt 等）"
+      },
+      "analysis": "接口已明确定义，通过 ProjectOverview 参数获取项目信息（包含 techStack），可据此判断安装命令类型"
+    },
+    {
+      "requirement": "REQ-002-AC-4",
+      "description": "贡献指南章节生成接口",
+      "previous_status": "BLOCK",
+      "current_status": "PASS",
+      "evidence": {
+        "module": "MOD-004 (readme-generator)",
+        "interface": "generateContributingGuide(): string",
+        "description": "生成标准贡献指南章节"
+      },
+      "analysis": "接口已明确定义，独立方法生成标准贡献指南内容"
+    },
+    {
+      "requirement": "REQ-003-AC-4",
+      "description": "占位符生成机制",
+      "previous_status": "BLOCK",
+      "current_status": "PASS",
+      "evidence": {
+        "module": "MOD-005 (api-doc-generator)",
+        "interface": "generatePlaceholderExample(route: RouteInfo): string",
+        "description": "当无法提取示例时生成占位符示例并标注'示例待补充'"
+      },
+      "analysis": "接口已明确定义，支持占位符生成并标注待补充状态"
+    },
+    {
+      "requirement": "REQ-007-AC-2",
+      "description": "选项数量限制机制",
+      "previous_status": "BLOCK",
+      "current_status": "PASS",
+      "evidence": {
+        "module": "MOD-010 (interaction-manager)",
+        "interface_1": "prompt(question: string, options: InteractionOption[]): string",
+        "description_1": "展示问题并等待用户输入，返回用户选择的值。自动限制选项数量为 5 个，超过时添加'查看更多'选项",
+        "interface_2": "limitOptions(options: InteractionOption[], maxCount: number): InteractionOption[]",
+        "description_2": "限制选项数量，超过时添加'查看更多'选项"
+      },
+      "analysis": "接口已明确定义，prompt 方法自带限制逻辑，同时提供独立的 limitOptions 方法供其他模块调用"
+    },
+    {
+      "requirement": "REQ-007-AC-3",
+      "description": "单决策点约束",
+      "previous_status": "BLOCK",
+      "current_status": "PASS",
+      "evidence": {
+        "module": "MOD-010 (interaction-manager)",
+        "interface": "validateSingleDecisionPoint(question: string): boolean",
+        "description": "验证问题是否为单决策点（只包含一个明确的问题）"
+      },
+      "analysis": "接口已明确定义，提供验证方法确保每个决策点只包含一个问题"
+    }
+  ],
+  "findings": [
+    {
+      "level": "INFO",
+      "topic": "接口设计一致性",
+      "message": "所有修复的接口均遵循一致的命名规范和方法签名风格"
+    },
+    {
+      "level": "INFO",
+      "topic": "模块职责分离",
+      "message": "interaction-manager 模块独立负责所有交互逻辑，符合单一职责原则"
+    }
+  ],
+  "recommendations": [],
+  "conclusion": "所有 5 个之前的 BLOCK 问题均已修复，spec.json 通过验证，可以进入下一阶段（实现或代码生成）",
+  "global_coherence_check": {
+    "drift_detected": false,
+    "drift_score": 5,
+    "drift_diagnosis": "spec 产出与 discover 原始意图高度一致，无显著偏离",
+    "aligned": true,
+    "findings": [
+      {
+        "aspect": "核心意图匹配",
+        "status": "aligned",
+        "analysis": "discover 定义的'混合模式：快速扫描概览 → 按需深入 → 生成草稿'在 spec 中通过 MOD-001(scanner) + MOD-010(interaction-manager) + 文档生成器 (MOD-004~007) 的组合实现，渐进式披露原则得到贯彻"
+      },
+      {
+        "aspect": "约束保持",
+        "status": "aligned",
+        "analysis": "INV-001(MD 格式)、INV-002(单决策点)、INV-003(决策记录) 三个不变量均在 spec 中落实：output_format 为 Markdown，interaction-manager 提供 validateSingleDecisionPoint 和 recordDecision 接口"
+      },
+      {
+        "aspect": "需求覆盖",
+        "status": "aligned",
+        "analysis": "REQ-001~008 全部有对应的模块实现：REQ-001→MOD-001, REQ-002→MOD-004, REQ-003→MOD-005, REQ-004→MOD-006, REQ-005→MOD-007, REQ-006→MOD-008/009/011, REQ-007→MOD-010, REQ-008→MOD-002/003"
+      },
+      {
+        "aspect": "复杂度评估",
+        "status": "aligned",
+        "analysis": "12 个模块的设计合理，无过度设计。基础模块 (file-io) 与业务模块分离，文档生成器按类型拆分，符合渐进式披露的复杂度管理需求"
+      },
+      {
+        "aspect": "技术决策一致性",
+        "status": "aligned",
+        "analysis": "discover 定义的 scan_tools(find/grep/tree + 语言特定 AST 解析器) 在 external_deps 中完整体现；incremental_update 机制 (mtime+sha256 + import 分析) 通过 MOD-008/009 实现"
+      },
+      {
+        "aspect": "风险接受策略",
+        "status": "aligned",
+        "analysis": "discover 中 ACCEPT_COST 决策对应的三个风险（增量更新依赖分析不完整、跨语言多解析策略、性能平衡）在 error_strategy 中均有对应的容错处理"
+      }
+    ]
+  }
+}
